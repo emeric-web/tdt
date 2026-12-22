@@ -6,6 +6,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 
 COPY package.json package-lock.json ./
+COPY scripts/release-version ./scripts/release-version
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 ENV DATABASE_URL=postgresql://tdt:tdt@localhost:5432/tdt?schema=public
@@ -24,6 +25,7 @@ RUN npm run build
 FROM base AS migrate
 
 COPY package.json package-lock.json ./
+COPY scripts/release-version ./scripts/release-version
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 ENV DATABASE_URL=postgresql://localhost:5432/tdt?schema=public

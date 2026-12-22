@@ -146,9 +146,9 @@ Les tests suivent le schéma Arrange–Act–Assert et isolent la base de donné
 
 `npm audit --omit=dev` vérifie les dépendances de production ; `npm audit` inclut aussi l'outillage. Le workflow `.github/workflows/audit.yml` lance chaque semaine `npx tsx scripts/npm-audit-report.ts` et archive les deux rapports. Une alerte haute ou critique en production, ou un audit impossible, fait échouer ce contrôle.
 
-Conserver `prisma`, `@prisma/client` et `@prisma/adapter-pg` sur la même version. L'override `@prisma/config > effect` impose une version 3 corrigée pour [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) ; le réexaminer lorsque Prisma actualisera cette dépendance.
+Pour vérifier que l'ensemble du projet respecte le seuil de sécurité, lancer `npm audit --audit-level=high`. Les alertes modérées restent visibles sans faire échouer la commande.
 
-Ne pas appliquer `npm audit fix --force` sans examiner les versions proposées : il peut rétrograder Prisma en version 6, incompatible avec `prisma.config.ts`, et `semantic-release` en version 21. Les alertes modérées restantes dans le npm embarqué par `semantic-release` concernent l'outillage de release ; elles restent visibles dans l'audit complet.
+Conserver `prisma`, `@prisma/client` et `@prisma/adapter-pg` sur la même version. Les règles `overrides` imposent des versions corrigées d'[Effect](https://github.com/advisories/GHSA-7589-6fvf-x4pw) et de [mysql2](https://github.com/advisories/GHSA-f763-mv98-7rv9) en attendant que Prisma les intègre. Vérifier les versions proposées par `npm audit fix --force` avant toute application, car une rétrogradation vers Prisma 6 empêche de charger `prisma.config.ts`.
 
 ## Tests de bout en bout
 
@@ -202,11 +202,13 @@ Les versions sont calculées par [semantic-release](https://semantic-release.git
 Le workflow `.github/workflows/release.yml` se lance automatiquement après le succès de la CI sur un push de `main` (et reste lançable à la main depuis `main`). Il n'agit que si `main` n'a pas avancé depuis la CI testée. Il :
 
 1. calcule la prochaine version et crée le tag `vX.Y.Z` ;
-2. met à jour `CHANGELOG.md` et la version de `package.json`, puis les commit avec `chore(release): X.Y.Z [skip ci]` ;
+2. met à jour `CHANGELOG.md`, `package.json` et `package-lock.json`, puis crée le commit `chore(release): X.Y.Z [skip ci]` ;
 3. publie la release GitHub avec ses notes ;
 4. construit les images Docker et les publie sur GHCR : l'application avec les tags `X.Y.Z`, `X.Y`, `X` et `latest` (par exemple `ghcr.io/emeric-web/tdt:1.2.0`), et les migrations avec `X.Y.Z-migrate`.
 
 Si aucun commit depuis le dernier tag ne justifie une version, rien n'est publié. Le workflow utilise le `GITHUB_TOKEN` ; si la protection de `main` interdit le commit de release, autoriser `github-actions` à contourner la règle.
+
+Le projet ne publie aucun paquet sur npm. Le plugin local [scripts/release-version](scripts/release-version/index.mjs) utilise la commande `npm version` fournie avec Node.js pour synchroniser les deux manifestes. Le remplacement de `@semantic-release/npm` dans `package.json` évite d'installer une seconde copie de npm et ses dépendances vulnérables. Le réexaminer lors de la mise à jour de `semantic-release`.
 
 `npm run release:dry-run` simule une release en local (nécessite `GITHUB_TOKEN`).
 
