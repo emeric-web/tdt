@@ -1,3 +1,9 @@
+## [1.4.2](https://github.com/emeric-web/tdt/compare/v1.4.1...v1.4.2) (2026-12-22)
+
+### Bug Fixes
+
+* **deps:** mettre à jour les dépendances et éliminer les vulnérabilités ([3f10971](https://github.com/emeric-web/tdt/commit/3f10971ecd744b28f1865788c054fa1e3684aed8))
+
 ## [1.4.1](https://github.com/emeric-web/tdt/compare/v1.4.0...v1.4.1) (2026-11-24)
 
 ### Bug Fixes
